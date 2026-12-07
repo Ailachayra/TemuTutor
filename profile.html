@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | TemuTutor</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="home-page">
+
+    <nav class="navbar">
+        <a href="home.html" class="brand">TemuTutor</a>
+
+        <div class="nav-menu">
+            <a href="home.html">Home</a>
+            <a href="find-tutor.html">Find Tutor</a>
+            <a href="find-mentee.html">Find Mentee</a>
+            <a href="profile.html" class="active">Profile</a>
+            <button id="logout-button" class="logout-button">Logout</button>
+        </div>
+    </nav>
+
+    <main class="profile-container">
+
+        <section class="profile-heading">
+            <p class="welcome-label">YOUR ACCOUNT</p>
+            <h1>My Profile</h1>
+            <p>Manage your account and check your coin balance.</p>
+        </section>
+
+        <section class="profile-card">
+            <div class="profile-avatar" id="profile-avatar">?</div>
+            <div class="profile-information">
+                <h2 id="profile-name">Loading...</h2>
+
+                <p id="profile-username" class="profile-username">
+                    @username
+                </p>
+
+                <p id="profile-email" class="profile-email">
+                    Loading email...
+                </p>
+
+                <div class="profile-bio-container">
+                    <span class="bio-label">About Me</span>
+                    <p id="profile-bio" class="profile-bio">
+                        No bio added yet.
+                    </p>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="coin-card">
+            <div>
+                <p class="coin-label">YOUR COIN BALANCE</p>
+                <h2>
+                    <span id="coin-balance">...</span>
+                    <small>coins</small>
+                </h2>
+                <p>Use your coins to publish tutor or mentee posts.</p>
+            </div>
+
+            <div class="coin-icon">🪙</div>
+        </section>
+
+        <section class="transaction-section">
+            <div class="transaction-heading">
+                <h2>Transaction History</h2>
+                <p>Your recent coin activities.</p>
+            </div>
+
+            <div id="transaction-list" class="transaction-list">
+                <p>Loading transactions...</p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="home-footer">
+        <p>© 2026 TemuTutor. Learn Together, Grow Together.</p>
+    </footer>
+
+    <script type="module" src="js/profile.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Mentee | TemuTutor</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="home-page">
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="home.html" class="brand">TemuTutor</a>
+
+        <div class="nav-menu">
+            <a href="home.html">Home</a>
+            <a href="find-tutor.html">Find Tutor</a>
+            <a href="find-mentee.html" class="active">Find Mentee</a>
+            <a href="profile.html">Profile</a>
+            <button id="logout-button" class="logout-button">
+                Logout
+            </button>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="directory-container">
+
+        <section class="directory-heading">
+            <p class="welcome-label">FIND YOUR LEARNING PARTNER</p>
+            <h1>Find Mentee</h1>
+            <p>
+                Discover students who are looking for a tutor.
+                Share your knowledge and help them grow!
+            </p>
+        </section>
+
+        <!-- SEARCH -->
+        <section class="search-section">
+            <input
+                type="text"
+                id="search-mentee"
+                placeholder="Search by title or student name..."
+            >
+        </section>
+
+        <!-- MENTEE LIST -->
+        <section class="mentee-list-section">
+
+            <div class="list-heading">
+                <h2>Students Looking for Tutors</h2>
+
+                <a href="create-mentee-post.html" class="create-post-button">
+                    + Create Post
+                </a>
+            </div>
+
+            <div id="mentee-list" class="mentee-grid">
+                <p>Loading posts...</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="home-footer">
+        <p>© 2026 TemuTutor. Learn Together, Grow Together.</p>
+    </footer>
+
+    <script type="module" src="js/mentee.js"></script>
+
+</body>
+</html>

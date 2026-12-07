@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Mentee Post | TemuTutor</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="create-post-page">
+
+    <nav class="navbar">
+        <a href="home.html" class="brand">TemuTutor</a>
+
+        <div class="nav-menu">
+            <a href="home.html">Home</a>
+            <a href="find-tutor.html">Find Tutor</a>
+            <a href="find-mentee.html" class="active">Find Mentee</a>
+            <a href="profile.html">Profile</a>
+
+            <button id="logout-button" class="logout-button">
+                Logout
+            </button>
+        </div>
+    </nav>
+
+    <main class="post-form-container">
+
+        <section class="post-form-heading">
+            <p class="welcome-label">FIND YOUR LEARNING PARTNER</p>
+            <h1>Create Mentee Post</h1>
+            <p>Tell others what kind of tutoring you need.</p>
+        </section>
+
+        <section class="post-form-card">
+
+            <form id="mentee-post-form">
+
+                <div class="form-group">
+                    <label for="title">Post Title</label>
+                    <input
+                        type="text"
+                        id="title"
+                        maxlength="100"
+                        placeholder="Example: Looking for a Mathematics Tutor"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea
+                        id="description"
+                        rows="5"
+                        maxlength="1000"
+                        placeholder="Describe the subject or topic you need help with..."
+                        required
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="budget">Budget (IDR / Session)</label>
+                    <input
+                        type="number"
+                        id="budget"
+                        min="0"
+                        step="1000"
+                        placeholder="Example: 50000"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="required-sessions">Required Sessions</label>
+                    <input
+                        type="number"
+                        id="required-sessions"
+                        min="1"
+                        value="1"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="meeting-mode">Meeting Mode</label>
+                    <select id="meeting-mode" required>
+                        <option value="">Select meeting mode</option>
+                        <option value="Online">Online</option>
+                        <option value="Offline">Offline</option>
+                        <option value="Both">Online & Offline</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="schedule">Preferred Schedule</label>
+                    <textarea
+                        id="schedule"
+                        rows="3"
+                        maxlength="500"
+                        placeholder="Example: Monday and Wednesday, 19:00 - 21:00"
+                        required
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="target-audience">Target Audience</label>
+                    <select id="target-audience" required>
+                        <option value="students">Mahasiswa Umum</option>
+                        <option value="public">Masyarakat Umum</option>
+                        <option value="specific">Mahasiswa Khusus</option>
+                    </select>
+                </div>
+
+                <div id="specific-audience-fields" style="display: none;">
+                    <div class="form-group">
+                        <label for="target-university">Universitas</label>
+                        <input
+                            type="text"
+                            id="target-university"
+                            placeholder="Contoh: Institut Teknologi Sepuluh Nopember"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="target-department">Departemen / Program Studi</label>
+                        <input
+                            type="text"
+                            id="target-department"
+                            placeholder="Contoh: Sistem Informasi"
+                        >
+                    </div>
+                </div>
+
+                <div class="posting-fee-notice">
+                    <div>
+                        <strong>Publication Fee</strong>
+                        <p>
+                            2,000 coins will be permanently deducted
+                            when your post is published.
+                        </p>
+                    </div>
+                    <strong>2,000 coins</strong>
+                </div>
+
+                <p id="post-message" class="form-message"></p>
+
+                <button
+                    type="submit"
+                    id="publish-button"
+                    class="primary-button"
+                >
+                    Publish Post
+                </button>
+
+                <a href="find-mentee.html" class="cancel-post-link">
+                    Cancel
+                </a>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <footer class="home-footer">
+        <p>© 2026 TemuTutor. Learn Together, Grow Together.</p>
+    </footer>
+
+    <script type="module" src="js/create-mentee-post.js"></script>
+
+</body>
+</html>

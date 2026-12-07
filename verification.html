@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Verify Account | TemuTutor</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="auth-page">
+
+    <main class="auth-card" id="verification-page">
+
+        <a href="index.html" class="brand">
+            TemuTutor
+        </a>
+
+        <h1>Check Your Email!</h1>
+
+        <p class="subtitle">
+            We've sent a confirmation link to:
+        </p>
+
+        <p id="email-display"
+           style="text-align:center; font-weight:bold;">
+            Your email
+        </p>
+
+        <div style="
+            background:#f0f5fb;
+            padding:20px;
+            border-radius:10px;
+            text-align:center;
+            margin:25px 0;
+        ">
+
+            <p>
+                Please open your email and click the
+                confirmation link to activate your account.
+            </p>
+
+            <p>
+                After confirming, return to this page
+                and check your verification status.
+            </p>
+
+        </div>
+
+        <p id="verification-message"
+           class="form-message"
+           role="status"
+           aria-live="polite">
+        </p>
+
+        <button
+            type="button"
+            id="check-button"
+            class="primary-button">
+
+            I've Confirmed My Email
+
+        </button>
+
+        <button
+            type="button"
+            id="resend-button"
+            class="primary-button"
+            style="margin-top:12px; background:#6b7b91;">
+
+            Resend Confirmation Email
+
+        </button>
+
+        <p class="auth-footer">
+            Already confirmed?
+            Return to <a href="login.html">Login</a>
+        </p>
+
+    </main>
+
+    <script type="module" src="js/auth.js"></script>
+
+</body>
+</html>

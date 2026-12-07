@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Tutor | TemuTutor</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="home-page">
+
+    <nav class="navbar">
+        <a href="home.html" class="brand">TemuTutor</a>
+
+        <div class="nav-menu">
+            <a href="home.html">Home</a>
+            <a href="find-tutor.html" class="active">Find Tutor</a>
+            <a href="find-mentee.html">Find Mentee</a>
+            <button id="logout-button" class="logout-button">Logout</button>
+        </div>
+    </nav>
+
+    <main class="directory-container">
+        <section class="directory-heading">
+            <p class="welcome-label">LEARN SOMETHING NEW</p>
+            <h1>Find Your Tutor</h1>
+            <p>Discover students who are ready to share their knowledge.</p>
+        </section>
+        
+        <!-- SEARCH AND FILTER -->
+        <section class="search-section">
+            <div class="search-filter-row">
+                <input
+                    type="text"
+                    id="search-tutor"
+                    placeholder="Search by tutor, username, or post title..."
+                >
+
+                <button
+                    type="button"
+                    id="open-filter-button"
+                    class="open-filter-button"
+                    aria-label="Open filters"
+                    title="Filter tutors"
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 7h16M7 12h10M10 17h4"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- FILTER MODAL -->
+        <div id="tutor-filter-modal" class="filter-modal" aria-hidden="true">
+            <div class="filter-backdrop" id="filter-backdrop"></div>
+
+            <section
+                class="filter-modal-content"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="filter-modal-title"
+            >
+                <div class="filter-modal-header">
+                    <h2 id="filter-modal-title">Filter Tutors</h2>
+
+                    <button
+                        type="button"
+                        id="close-filter-button"
+                        class="close-filter-button"
+                        aria-label="Close filters"
+                    >
+                        &times;
+                    </button>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filter-audience">Target Audience</label>
+                    <select id="filter-audience">
+                        <option value="">All Audiences</option>
+                        <option value="students">Mahasiswa Umum</option>
+                        <option value="public">Masyarakat Umum</option>
+                        <option value="specific">Mahasiswa Khusus</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filter-meeting">Meeting Mode</label>
+                    <select id="filter-meeting">
+                        <option value="">All Modes</option>
+                        <option value="Online">Online</option>
+                        <option value="Offline">Offline</option>
+                        <option value="Both">Online & Offline</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filter-availability">Availability</label>
+                    <select id="filter-availability">
+                        <option value="">All Status</option>
+                        <option value="available">Available</option>
+                        <option value="not_available">Not Available</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filter-price">Sort by Price</label>
+                    <select id="filter-price">
+                        <option value="">Default</option>
+                        <option value="lowest">Lowest Price</option>
+                        <option value="highest">Highest Price</option>
+                    </select>
+                </div>
+
+                <div class="filter-modal-actions">
+                    <button
+                        type="button"
+                        id="reset-filter-button"
+                        class="reset-filter-button"
+                    >
+                        Reset
+                    </button>
+
+                    <button
+                        type="button"
+                        id="apply-filter-button"
+                        class="apply-filter-button"
+                    >
+                        Apply Filter
+                    </button>
+                </div>
+            </section>
+        </div>
+
+
+        <section class="tutor-list-section">
+            <div class="list-heading">
+                <div>
+                    <h2>Available Tutors</h2>
+                    <p>Find students who are ready to teach.</p>
+                </div>
+
+                <a href="create-tutor-post.html" class="create-post-button">
+                    + Create Post
+                </a>
+            </div>
+            <div id="tutor-list" class="tutor-grid">
+                <p>Loading tutors...</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="home-footer">
+        <p>© 2026 TemuTutor. Learn Together, Grow Together.</p>
+    </footer>
+
+    <script type="module" src="js/tutor.js"></script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutor Details | TemuTutor</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="tutor-detail-page">
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="home.html" class="brand">TemuTutor</a>
+
+        <div class="nav-menu">
+            <a href="home.html">Home</a>
+            <a href="find-tutor.html" class="active">Find Tutor</a>
+            <a href="find-mentee.html">Find Mentee</a>
+            <a href="profile.html">Profile</a>
+            <button id="logout-button" class="logout-button">
+                Logout
+            </button>
+        </div>
+    </nav>
+
+    <main class="tutor-detail-container">
+
+        <!-- BACK LINK -->
+        <a href="find-tutor.html" class="back-link">
+            ← Back to Find Tutor
+        </a>
+
+        <!-- LOADING / ERROR MESSAGE -->
+        <p id="detail-message" class="detail-message">
+            Loading tutor details...
+        </p>
+
+        <!-- DETAIL CONTENT -->
+        <div id="tutor-detail-content" style="display: none;">
+
+            <!-- TUTOR PROFILE -->
+            <section class="detail-profile-card">
+
+                <div class="detail-profile-avatar" id="tutor-avatar">
+                    <span id="tutor-initial">T</span>
+                </div>
+
+                <div class="detail-profile-info">
+                    <h1 id="tutor-name">Tutor Name</h1>
+                    <p id="tutor-username">@username</p>
+                    <p id="tutor-email"></p>
+                </div>
+
+            </section>
+
+            <!-- BIO -->
+            <section class="detail-section">
+                <h2>About the Tutor</h2>
+                <p id="tutor-bio">No bio added yet.</p>
+            </section>
+
+            <!-- POST DETAILS -->
+            <section class="detail-section">
+
+                <div class="detail-title-row">
+                    <div>
+                        <span id="tutor-audience" class="tutor-subject">
+                            Target Audience
+                        </span>
+                        <h2 id="tutor-title">Tutoring Title</h2>
+                    </div>
+
+                    <span id="tutor-availability"
+                          class="tutor-availability available">
+                        Available
+                    </span>
+                </div>
+
+                <h3>Description</h3>
+                <p id="tutor-description"></p>
+
+                <h3>Learning Information</h3>
+
+                <div class="detail-information-grid">
+
+                    <div class="detail-information-item">
+                        <span>Price per Session</span>
+                        <strong id="tutor-price">-</strong>
+                    </div>
+
+                    <div class="detail-information-item">
+                        <span>Available Quota</span>
+                        <strong id="tutor-quota">-</strong>
+                    </div>
+
+                    <div class="detail-information-item">
+                        <span>Meeting Mode</span>
+                        <strong id="tutor-meeting">-</strong>
+                    </div>
+
+                    <div class="detail-information-item">
+                        <span>Schedule</span>
+                        <strong id="tutor-schedule">-</strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- OWNER MANAGEMENT -->
+            <section id="manage-post-section" class="manage-post-section" style="display: none;">
+
+                <h2>Manage My Post</h2>
+                <p class="manage-post-description">
+                    Update your tutoring availability, quota, and schedule.
+                </p>
+
+                <div class="manage-availability-box">
+                    <div>
+                        <strong>Availability Status</strong>
+                        <p id="manage-availability-text">
+                            Current status: Available
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="toggle-availability-button"
+                        class="availability-toggle-button"
+                    >
+                        Set as Not Available
+                    </button>
+                </div>
+
+                <form id="edit-tutor-post-form">
+
+                    <div class="form-group">
+                        <label for="edit-quota">Available Quota</label>
+                        <input
+                            type="number"
+                            id="edit-quota"
+                            min="1"
+                            step="1"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-schedule">Tutoring Schedule</label>
+                        <textarea
+                            id="edit-schedule"
+                            rows="3"
+                            maxlength="500"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <p id="manage-post-message" class="form-message"></p>
+
+                    <button
+                        type="submit"
+                        id="save-tutor-changes-button"
+                        class="primary-button"
+                    >
+                        Save Changes
+                    </button>
+
+                </form>
+
+            </section>
+
+            <!-- ACTION -->
+            <section class="detail-action-section">
+                <p id="detail-owner-message"></p>
+
+                <button
+                    type="button"
+                    id="chat-tutor-button"
+                    class="chat-tutor-button"
+                    disabled
+                >
+                    <span>✉</span> Chat Tutor
+                </button>
+
+                <p class="chat-coming-soon">
+                    Chat feature is coming soon.
+                </p>
+            </section>
+
+        </div>
+
+    </main>
+
+    <footer class="home-footer">
+        <p>© 2026 TemuTutor. Learn Together, Grow Together.</p>
+    </footer>
+
+    <script type="module" src="js/tutor-detail.js"></script>
+
+</body>
+</html>

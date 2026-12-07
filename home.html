@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home | TemuTutor</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="home-page">
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="home.html" class="brand">TemuTutor</a>
+
+        <div class="nav-menu">
+            <a href="home.html" class="active">Home</a>
+            <a href="find-tutor.html">Find Tutor</a>
+            <a href="find-mentee.html">Find Mentee</a>
+            <a href="profile.html">Profile</a>
+            <button id="logout-button" class="logout-button">
+                Logout
+            </button>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="home-container">
+
+        <!-- WELCOME SECTION -->
+        <section class="welcome-section">
+            <p class="welcome-label">WELCOME TO TEMUTUTOR</p>
+
+            <h1>
+                Hello, <span id="welcome-user">Student</span>!
+            </h1>
+
+            <p class="welcome-description">
+                Find your perfect learning partner.
+                Share knowledge, grow together, and achieve more!
+            </p>
+        </section>
+
+        <!-- MAIN FEATURES -->
+        <section class="feature-section">
+
+            <div class="section-heading">
+                <h2>What are you looking for?</h2>
+                <p>Choose what you need today.</p>
+            </div>
+
+            <div class="feature-container">
+
+                <!-- NEED A TUTOR -->
+                <a href="find-tutor.html" class="feature-card">
+                    <div class="feature-icon">📚</div>
+
+                    <h3>Need a Tutor?</h3>
+
+                    <p>
+                        Looking for someone who can help you
+                        understand a subject better?
+                    </p>
+
+                    <span class="feature-link">
+                        Find a Tutor →
+                    </span>
+                </a>
+
+                <!-- NEED A MENTEE -->
+                <a href="find-mentee.html" class="feature-card">
+                    <div class="feature-icon">🎓</div>
+
+                    <h3>Need a Mentee?</h3>
+
+                    <p>
+                        Want to share your knowledge and
+                        help other students learn?
+                    </p>
+
+                    <span class="feature-link">
+                        Find a Mentee →
+                    </span>
+                </a>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="home-footer">
+        <p>© 2026 TemuTutor. Learn Together, Grow Together.</p>
+    </footer>
+
+    <script type="module" src="js/home.js"></script>
+
+</body>
+</html>
