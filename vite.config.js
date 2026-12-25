@@ -1,8 +1,8 @@
-﻿import { defineConfig } from 'vite';
+import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 
 export default defineConfig({
-  base: '/TemuTutor/',
+  base: process.env.GITHUB_ACTIONS ? '/TemuTutor/' : '/',
 
   server: {
     host: 'localhost',
@@ -34,3 +34,4 @@ export default defineConfig({
     }
   }
 });
+
