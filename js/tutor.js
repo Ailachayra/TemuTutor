@@ -1,5 +1,11 @@
 
-import { supabase } from './supabase.js';
+import { authClient } from './neon-auth.js';
+
+// =====================================
+// TEMUTUTOR - FIND TUTOR
+// =====================================
+
+const API_URL = '/api';
 
 const tutorList = document.getElementById('tutor-list');
 const searchInput = document.getElementById('search-tutor');
@@ -17,6 +23,8 @@ const priceFilter = document.getElementById('filter-price');
 const applyFilterButton = document.getElementById('apply-filter-button');
 const resetFilterButton = document.getElementById('reset-filter-button');
 
+const logoutButton = document.getElementById('logout-button');
+
 let activeFilters = {
     audience: '',
     meeting: '',
@@ -24,15 +32,29 @@ let activeFilters = {
     price: ''
 };
 
-
 let allTutors = [];
 let currentUser = null;
 
-// Check login status
-async function checkUser() {
-    const { data, error } = await supabase.auth.getUser();
+// =====================================
+// AUTHENTICATION
+// =====================================
 
-    if (error || !data.user) {
+async function getToken() {
+    const { data, error } = await authClient.token();
+
+    if (error) throw error;
+
+    if (!data?.token) {
+        throw new Error('Authentication token not found. Please log in again.');
+    }
+
+    return data.token;
+}
+
+async function checkUser() {
+    const { data, error } = await authClient.getSession();
+
+    if (error || !data?.user) {
         window.location.replace('login.html');
         return false;
     }
@@ -41,7 +63,10 @@ async function checkUser() {
     return true;
 }
 
-// Escape text before inserting into HTML
+// =====================================
+// HELPER FUNCTIONS
+// =====================================
+
 function escapeHTML(value) {
     return String(value ?? '').replace(/[&<>"']/g, character => ({
         '&': '&amp;',
@@ -52,7 +77,6 @@ function escapeHTML(value) {
     })[character]);
 }
 
-// Format target audience
 function formatAudience(tutor) {
     const labels = {
         students: 'Mahasiswa Umum',
@@ -76,75 +100,51 @@ function formatAudience(tutor) {
     return result;
 }
 
-// Get tutor data from Supabase
+// =====================================
+// LOAD TUTOR DATA FROM NEON API
+// =====================================
+
 async function loadTutors() {
     tutorList.innerHTML = '<p>Loading tutors...</p>';
-    
-    const { data, error } = await supabase
-        .from('tutor_posts')
-        .select(`
-            id,
-            user_id,
-            title,
-            description,
-            price,
-            meeting_mode,
-            quota,
-            schedule,
-            availability_status,
-            target_audience,
-            target_university,
-            target_department,
-            created_at
-        `)
-        .eq('status', 'published')
-        .order('created_at', { ascending: false });
 
-    if (error) {
+    try {
+        const token = await getToken();
+
+        const response = await fetch(`${API_URL}/tutor-posts`, {
+            method: 'GET',
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || 'Unable to load tutors.');
+        }
+
+        const posts = result.tutors || [];
+
+        allTutors = posts.map(post => ({
+            ...post,
+            tutor_name: post.tutor_name || 'TemuTutor User',
+            tutor_username: post.tutor_username || '',
+            target_label: formatAudience(post)
+        }));
+
+        applyTutorFilters();
+
+    } catch (error) {
         console.error('Error loading tutors:', error);
+
         tutorList.innerHTML =
             '<p>Unable to load tutors. Please try again later.</p>';
-        return;
     }
-
-    const posts = data || [];
-    const userIds = [...new Set(posts.map(post => post.user_id))];
-
-    let profiles = [];
-
-    if (userIds.length > 0) {
-        const { data: profileData, error: profileError } = await supabase
-            .from('profiles')
-            .select('id, full_name, username')
-            .in('id', userIds);
-
-        if (profileError) {
-            console.error('Error loading profiles:', profileError);
-        } else {
-            profiles = profileData || [];
-        }
-    }
-
-    allTutors = posts.map(post => {
-        const profile = profiles.find(
-            item => item.id === post.user_id
-        );
-
-        return {
-            ...post,
-            tutor_name:
-                profile?.full_name ||
-                profile?.username ||
-                'TemuTutor User',
-            tutor_username: profile?.username || '',
-            target_label: formatAudience(post)
-        };
-    });
-
-    applyTutorFilters();
 }
 
-// Display tutor cards
+// =====================================
+// DISPLAY TUTOR CARDS
+// =====================================
 
 function displayTutors(tutors) {
     if (tutors.length === 0) {
@@ -155,6 +155,9 @@ function displayTutors(tutors) {
     tutorList.innerHTML = tutors.map(tutor => {
         const isAvailable =
             tutor.availability_status === 'available';
+
+        const isOwnPost =
+            tutor.auth_user_id === currentUser.id;
 
         return `
             <article class="tutor-card">
@@ -200,7 +203,7 @@ function displayTutors(tutors) {
                     Lihat Detail
                 </button>
 
-                ${tutor.user_id === currentUser.id
+                ${isOwnPost
                     ? '<p class="post-owner-label">Your Post</p>'
                     : ''
                 }
@@ -209,7 +212,7 @@ function displayTutors(tutors) {
         `;
     }).join('');
 
-    // Handle Detail button clicks
+    // Handle detail button clicks
     tutorList.querySelectorAll('.tutor-detail-button').forEach(button => {
         button.addEventListener('click', () => {
             const tutorId = button.dataset.tutorId;
@@ -220,7 +223,9 @@ function displayTutors(tutors) {
     });
 }
 
-
+// =====================================
+// SEARCH AND FILTER
+// =====================================
 
 function applyTutorFilters() {
     const keyword = searchInput.value.toLowerCase().trim();
@@ -267,13 +272,15 @@ function applyTutorFilters() {
 // Search updates immediately
 searchInput.addEventListener('input', applyTutorFilters);
 
-// Open modal
+// =====================================
+// FILTER MODAL
+// =====================================
+
 openFilterButton.addEventListener('click', () => {
     filterModal.classList.add('show');
     filterModal.setAttribute('aria-hidden', 'false');
 });
 
-// Close modal
 function closeTutorFilterModal() {
     filterModal.classList.remove('show');
     filterModal.setAttribute('aria-hidden', 'true');
@@ -312,31 +319,46 @@ resetFilterButton.addEventListener('click', () => {
     applyTutorFilters();
 });
 
-// Close modal with Escape key
+// Close modal with Escape
 document.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
         closeTutorFilterModal();
     }
 });
 
+// =====================================
+// LOGOUT
+// =====================================
 
-// Logout
-document.getElementById('logout-button').addEventListener('click', async () => {
-    const button = document.getElementById('logout-button');
-    button.disabled = true;
+if (logoutButton) {
+    logoutButton.addEventListener('click', async () => {
+        logoutButton.disabled = true;
 
-    const { error } = await supabase.auth.signOut();
+        try {
+            const { error } = await authClient.signOut();
 
-    if (error) {
-        alert('Unable to logout. Please try again.');
-        button.disabled = false;
-        return;
-    }
+            if (error) throw error;
 
-    window.location.replace('login.html');
-});
+            window.location.replace('login.html');
 
-// Initialize page
-if (await checkUser()) {
-    await loadTutors();
+        } catch (error) {
+            console.error('Logout error:', error);
+
+            alert('Unable to logout. Please try again.');
+
+            logoutButton.disabled = false;
+        }
+    });
 }
+
+// =====================================
+// INITIALIZE PAGE
+// =====================================
+
+async function initializeTutorPage() {
+    if (await checkUser()) {
+        await loadTutors();
+    }
+}
+
+initializeTutorPage();

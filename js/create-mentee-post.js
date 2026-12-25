@@ -1,12 +1,11 @@
 
-import { supabase } from './supabase.js';
+import { authClient } from './neon-auth.js';
 
 const form = document.getElementById('mentee-post-form');
 const message = document.getElementById('post-message');
 const publishButton = document.getElementById('publish-button');
 const logoutButton = document.getElementById('logout-button');
 
-// Target Audience elements
 const targetAudience = document.getElementById('target-audience');
 const specificAudienceFields = document.getElementById('specific-audience-fields');
 const targetUniversity = document.getElementById('target-university');
@@ -20,12 +19,48 @@ function showMessage(text, type) {
     message.className = `form-message ${type}`;
 }
 
-// Handle Target Audience selection
+// Get current user
+async function checkUser() {
+    try {
+        const { data, error } = await authClient.getSession();
+
+        if (error) throw error;
+
+        currentUser = data?.user;
+
+        if (!currentUser) {
+            window.location.replace('login.html');
+            return false;
+        }
+
+        return true;
+    } catch (error) {
+        console.error('Authentication error:', error);
+        window.location.replace('login.html');
+        return false;
+    }
+}
+
+// Get JWT token
+async function getAuthToken() {
+    const { data, error } = await authClient.token();
+
+    if (error) throw error;
+
+    const token = data?.token;
+
+    if (!token) {
+        throw new Error('JWT token tidak ditemukan. Silakan login ulang.');
+    }
+
+    return token;
+}
+
+// Handle target audience selection
 targetAudience.addEventListener('change', () => {
     const isSpecific = targetAudience.value === 'specific';
 
     specificAudienceFields.style.display = isSpecific ? 'block' : 'none';
-
     targetUniversity.required = isSpecific;
 
     if (!isSpecific) {
@@ -33,19 +68,6 @@ targetAudience.addEventListener('change', () => {
         targetDepartment.value = '';
     }
 });
-
-// Check login status
-async function checkUser() {
-    const { data, error } = await supabase.auth.getUser();
-
-    if (error || !data.user) {
-        window.location.replace('login.html');
-        return false;
-    }
-
-    currentUser = data.user;
-    return true;
-}
 
 // Publish mentee post
 form.addEventListener('submit', async (event) => {
@@ -69,14 +91,7 @@ form.addEventListener('submit', async (event) => {
     const university = targetUniversity.value.trim();
     const department = targetDepartment.value.trim();
 
-    // Validate required fields
-    if (
-        !title ||
-        !description ||
-        !meetingMode ||
-        !schedule ||
-        !audience
-    ) {
+    if (!title || !description || !meetingMode || !schedule || !audience) {
         showMessage('Please complete all required fields.', 'error');
         return;
     }
@@ -101,37 +116,33 @@ form.addEventListener('submit', async (event) => {
     showMessage('', '');
 
     try {
-        const { data, error } = await supabase.rpc(
-            'create_mentee_post',
-            {
-                p_title: title,
-                p_description: description,
-                p_budget: budget,
-                p_meeting_mode: meetingMode,
-                p_schedule: schedule,
-                p_required_sessions: requiredSessions,
-                p_target_audience: audience,
-                p_target_university: university || null,
-                p_target_department: department || null
-            }
-        );
+        const token = await getAuthToken();
 
-        if (error) {
-            console.error('Publish error:', error);
+        const response = await fetch('/api/mentee-posts', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({
+                title,
+                description,
+                budget,
+                meetingMode,
+                schedule,
+                requiredSessions,
+                targetAudience: audience,
+                targetUniversity: university || null,
+                targetDepartment: department || null
+            })
+        });
 
-            const errorMessage = error.message.toLowerCase();
+        const result = await response.json();
 
-            if (errorMessage.includes('insufficient')) {
-                throw new Error(
-                    'Insufficient coin balance. Please top up your coins first.'
-                );
-            }
-
-            throw new Error(error.message);
-        }
-
-        if (!data) {
-            throw new Error('Post was not created. Please try again.');
+        if (!response.ok) {
+            throw new Error(
+                result.error || 'Unable to publish mentee post.'
+            );
         }
 
         showMessage(
@@ -146,7 +157,8 @@ form.addEventListener('submit', async (event) => {
         }, 1500);
 
     } catch (error) {
-        showMessage(error.message, 'error');
+        console.error('Publish mentee post error:', error);
+        showMessage(error.message || 'Unable to publish post.', 'error');
 
         publishButton.disabled = false;
         publishButton.textContent = 'Publish Post';
@@ -154,19 +166,24 @@ form.addEventListener('submit', async (event) => {
 });
 
 // Logout
-logoutButton.addEventListener('click', async () => {
-    logoutButton.disabled = true;
+if (logoutButton) {
+    logoutButton.addEventListener('click', async () => {
+        logoutButton.disabled = true;
 
-    const { error } = await supabase.auth.signOut();
+        try {
+            const { error } = await authClient.signOut();
 
-    if (error) {
-        alert('Unable to logout. Please try again.');
-        logoutButton.disabled = false;
-        return;
-    }
+            if (error) throw error;
 
-    window.location.replace('login.html');
-});
+            window.location.replace('login.html');
+
+        } catch (error) {
+            console.error('Logout error:', error);
+            alert('Unable to logout. Please try again.');
+            logoutButton.disabled = false;
+        }
+    });
+}
 
 // Initialize page
 if (await checkUser()) {

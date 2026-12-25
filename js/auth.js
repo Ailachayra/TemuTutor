@@ -1,4 +1,4 @@
-import { supabase } from './supabase.js';
+import { authClient } from './neon-auth.js';
 
 // =====================================
 // REGISTER
@@ -7,7 +7,6 @@ import { supabase } from './supabase.js';
 const registerForm = document.getElementById('register-form');
 
 if (registerForm) {
-
     registerForm.addEventListener('submit', async (event) => {
         event.preventDefault();
 
@@ -23,7 +22,6 @@ if (registerForm) {
         message.textContent = '';
         message.style.color = 'red';
 
-        // Password validation
         if (password !== confirmPassword) {
             message.textContent = 'Password confirmation does not match.';
             return;
@@ -38,75 +36,49 @@ if (registerForm) {
         button.textContent = 'Registering...';
 
         try {
-
-            // Destination after email confirmation
-            const emailRedirectTo = new URL(
-                'verification.html',
-                window.location.href
-            ).href;
-
-            // Create account
-            const { data, error } = await supabase.auth.signUp({
-                email: email,
-                password: password,
-
-                options: {
-                    emailRedirectTo: emailRedirectTo,
-
-                    data: {
-                        full_name: fullName,
-                        username: username
-                    }
-                }
+            const { data, error } = await authClient.signUp.email({
+                email,
+                password,
+                name: fullName
             });
 
             if (error) throw error;
 
-            // Check duplicate account response
-            if (data.user?.identities?.length === 0) {
-                throw new Error(
-                    'This email may already be registered. Try another email.'
-                );
-            }
-
-            // Save email temporarily
+            // Save temporary information for profile creation later.
             sessionStorage.setItem('temututor_email', email);
+            sessionStorage.setItem('temututor_full_name', fullName);
+            sessionStorage.setItem('temututor_username', username);
 
             message.style.color = 'green';
             message.textContent =
-                'Registration successful! Please check your email.';
+                'Registration successful! Please check your email for the verification code.';
 
-            // Go to verification information page
             setTimeout(() => {
                 window.location.href =
                     `verification.html?email=${encodeURIComponent(email)}`;
             }, 1000);
 
         } catch (error) {
-
             console.error('Registration error:', error);
 
             message.style.color = 'red';
-            message.textContent = error.message;
+            message.textContent =
+                error.message || 'Registration failed. Please try again.';
 
             button.disabled = false;
             button.textContent = 'Register';
-
         }
-
     });
-
 }
 
 
 // =====================================
-// EMAIL VERIFICATION
+// EMAIL VERIFICATION WITH OTP
 // =====================================
 
 const verificationPage = document.getElementById('verification-page');
 
 if (verificationPage) {
-
     const params = new URLSearchParams(window.location.search);
 
     const email =
@@ -114,82 +86,69 @@ if (verificationPage) {
         sessionStorage.getItem('temututor_email');
 
     const message = document.getElementById('verification-message');
-    const checkButton = document.getElementById('check-button');
+    const verifyButton = document.getElementById('verify-button');
     const resendButton = document.getElementById('resend-button');
-
-    // Display email address
+    const otpInput = document.getElementById('otp-code');
     const emailDisplay = document.getElementById('email-display');
 
     if (emailDisplay) {
         emailDisplay.textContent = email || 'your registered email';
     }
 
-    // Check confirmation status
-    async function checkVerification() {
+    // Verify OTP
+    verifyButton.addEventListener('click', async () => {
+        const otp = otpInput.value.trim();
 
-        message.style.color = '#315b91';
-        message.textContent = 'Checking your account...';
+        if (!email) {
+            message.style.color = 'red';
+            message.textContent =
+                'Email address not found. Please register again.';
+            return;
+        }
 
-        checkButton.disabled = true;
+        if (!/^\d{6}$/.test(otp)) {
+            message.style.color = 'red';
+            message.textContent =
+                'Please enter a valid 6-digit verification code.';
+            return;
+        }
+
+        verifyButton.disabled = true;
+        verifyButton.textContent = 'Verifying...';
 
         try {
-
-            const { data, error } = await supabase.auth.getSession();
+            const { data, error } =
+                await authClient.emailOtp.verifyEmail({
+                    email,
+                    otp
+                });
 
             if (error) throw error;
 
-            const session = data.session;
-
-            if (session?.user) {
-
-                const { data: userData, error: userError } =
-                    await supabase.auth.getUser();
-
-                if (userError) throw userError;
-
-                const user = userData.user;
-
-                if (user?.email_confirmed_at || user?.confirmed_at) {
-
-                    message.style.color = 'green';
-                    message.textContent =
-                        'Email verified successfully! Redirecting...';
-
-                    sessionStorage.removeItem('temututor_email');
-
-                    setTimeout(() => {
-                        window.location.href = 'home.html';
-                    }, 1500);
-
-                    return;
-                }
-            }
-
-            message.style.color = '#c17a16';
+            message.style.color = 'green';
             message.textContent =
-                'Your email is not confirmed yet. Please open the confirmation link in your inbox, then check again.';
+                'Email verified successfully! Please log in.';
+
+            sessionStorage.removeItem('temututor_email');
+
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 1500);
 
         } catch (error) {
-
-            console.error('Verification check error:', error);
+            console.error('Verification error:', error);
 
             message.style.color = 'red';
-            message.textContent = error.message;
+            message.textContent =
+                error.message || 'Verification failed. Please try again.';
 
-        } finally {
-
-            checkButton.disabled = false;
+            verifyButton.disabled = false;
+            verifyButton.textContent = 'Verify Account';
         }
-    }
+    });
 
-
-    // Check button
-    checkButton.addEventListener('click', checkVerification);
-
-
-    // Resend confirmation email
+    // Resend OTP
     resendButton.addEventListener('click', async () => {
-
         if (!email) {
             message.style.color = 'red';
             message.textContent =
@@ -201,42 +160,31 @@ if (verificationPage) {
         resendButton.textContent = 'Sending...';
 
         try {
-
-            const emailRedirectTo = new URL(
-                'verification.html',
-                window.location.href
-            ).href;
-
-            const { error } = await supabase.auth.resend({
-                type: 'signup',
-                email: email,
-                options: {
-                    emailRedirectTo: emailRedirectTo
-                }
-            });
+            const { error } =
+                await authClient.emailOtp.sendVerificationOtp({
+                    email,
+                    type: 'email-verification'
+                });
 
             if (error) throw error;
 
             message.style.color = 'green';
             message.textContent =
-                'Confirmation email sent. Please check your inbox.';
+                'A new verification code has been sent. Please check your inbox.';
 
         } catch (error) {
-
-            console.error('Resend error:', error);
+            console.error('Resend OTP error:', error);
 
             message.style.color = 'red';
-            message.textContent = error.message;
-
+            message.textContent =
+                error.message || 'Could not resend verification code.';
         } finally {
-
             resendButton.disabled = false;
-            resendButton.textContent = 'Resend Confirmation Email';
+            resendButton.textContent = 'Resend Code';
         }
-
     });
-
 }
+
 
 // =====================================
 // LOGIN
@@ -245,9 +193,7 @@ if (verificationPage) {
 const loginForm = document.getElementById('login-form');
 
 if (loginForm) {
-
     loginForm.addEventListener('submit', async (event) => {
-
         event.preventDefault();
 
         const email = document.getElementById('email').value.trim();
@@ -263,50 +209,37 @@ if (loginForm) {
         button.textContent = 'Logging in...';
 
         try {
-
-            const { data, error } =
-                await supabase.auth.signInWithPassword({
-                    email: email,
-                    password: password
-                });
+            const { data, error } = await authClient.signIn.email({
+                email,
+                password
+            });
 
             if (error) throw error;
 
-            // Verify the authenticated user
-            const { data: userData, error: userError } =
-                await supabase.auth.getUser();
+            if (!data?.user?.emailVerified) {
+                await authClient.signOut();
 
-            if (userError) throw userError;
-
-            if (!userData.user?.email_confirmed_at) {
-                await supabase.auth.signOut();
                 throw new Error('Please verify your email first.');
             }
 
             message.style.color = 'green';
-            message.textContent = 'Login successful! Welcome to TemuTutor.';
+            message.textContent =
+                'Login successful! Welcome to TemuTutor.';
 
             setTimeout(() => {
                 window.location.href = 'home.html';
             }, 1000);
 
         } catch (error) {
-
             console.error('Login error:', error);
 
             message.style.color = 'red';
 
-            if (error.message === 'Invalid login credentials') {
-                message.textContent = 'Incorrect email or password.';
-            } else {
-                message.textContent = error.message;
-            }
+            message.textContent =
+                error.message || 'Login failed. Please try again.';
 
             button.disabled = false;
             button.textContent = 'Login';
-
         }
-
     });
-
 }

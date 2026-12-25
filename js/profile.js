@@ -1,6 +1,7 @@
 
-import { supabase } from './supabase.js';
+import { authClient } from './neon-auth.js';
 
+// Profile elements
 const profileName = document.getElementById('profile-name');
 const profileUsername = document.getElementById('profile-username');
 const profileEmail = document.getElementById('profile-email');
@@ -9,22 +10,49 @@ const profileAvatar = document.getElementById('profile-avatar');
 const coinBalance = document.getElementById('coin-balance');
 const transactionList = document.getElementById('transaction-list');
 
+const logoutButton = document.getElementById('logout-button');
+
 let currentUser = null;
+let currentProfile = null;
 
-// Check login status
-async function checkUser() {
-    const { data, error } = await supabase.auth.getUser();
+// Get Neon JWT
+async function getToken() {
+    const { data, error } = await authClient.token();
 
-    if (error || !data.user) {
-        window.location.replace('login.html');
-        return false;
+    if (error) throw error;
+
+    const token = data?.token;
+
+    if (!token) {
+        throw new Error('Authentication token not found.');
     }
 
-    currentUser = data.user;
-    return true;
+    return token;
 }
 
-// Escape text before inserting into HTML
+// Call backend API
+async function apiRequest(endpoint) {
+    const token = await getToken();
+
+    const response = await fetch(
+        `/api/profile/${endpoint}`,
+        {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.error || 'Request failed.');
+    }
+
+    return result;
+}
+
+// Escape HTML
 function escapeHTML(value) {
     return String(value ?? '').replace(/[&<>"']/g, character => ({
         '&': '&amp;',
@@ -35,36 +63,48 @@ function escapeHTML(value) {
     })[character]);
 }
 
-// Load profile information
-async function loadProfile() {
-    const { data, error } = await supabase
-        .from('profiles')
-        .select('full_name, username, avatar_url, bio, coin_balance')
-        .eq('id', currentUser.id)
-        .single();
+// Check login status
+async function checkUser() {
+    const { data, error } = await authClient.getSession();
 
-    if (error) {
-        console.error('Profile error:', error);
-        profileName.textContent = 'Unable to load profile';
-        return;
+    if (error || !data?.user) {
+        window.location.replace('login.html');
+        return false;
     }
 
-    const fullName = data.full_name || 'TemuTutor User';
-    const username = data.username || 'user';
+    currentUser = data.user;
+    return true;
+}
+
+// Load profile information
+async function loadProfile() {
+    const result = await apiRequest('me');
+
+    currentProfile = result.profile;
+
+    const fullName = currentProfile.full_name || 'TemuTutor User';
+    const username = currentProfile.username || 'user';
 
     profileName.textContent = fullName;
     profileUsername.textContent = `@${username}`;
     profileEmail.textContent = currentUser.email || '';
-    profileBio.textContent = data.bio || 'No bio added yet.';
-    coinBalance.textContent = Number(data.coin_balance || 0).toLocaleString('id-ID');
+    profileBio.textContent = currentProfile.bio || 'No bio added yet.';
 
-    if (data.avatar_url) {
-        profileAvatar.innerHTML = `
-            <img
-                src="${escapeHTML(data.avatar_url)}"
-                alt="Profile picture"
-            >
-        `;
+    coinBalance.textContent = Number(
+        currentProfile.coin_balance || 0
+    ).toLocaleString('id-ID');
+
+    if (currentProfile.avatar_url) {
+        const avatar = document.createElement('img');
+        avatar.src = currentProfile.avatar_url;
+        avatar.alt = 'Profile picture';
+
+        avatar.onerror = () => {
+            avatar.remove();
+            profileAvatar.textContent = fullName.charAt(0).toUpperCase();
+        };
+
+        profileAvatar.replaceChildren(avatar);
     } else {
         profileAvatar.textContent = fullName.charAt(0).toUpperCase();
     }
@@ -72,33 +112,20 @@ async function loadProfile() {
 
 // Load transaction history
 async function loadTransactions() {
-    const { data, error } = await supabase
-        .from('coin_transactions')
-        .select('amount, transaction_type, description, balance_after, created_at')
-        .eq('user_id', currentUser.id)
-        .order('created_at', { ascending: false })
-        .limit(20);
+    const result = await apiRequest('transactions');
+    const transactions = result.transactions || [];
 
-    if (error) {
-        console.error('Transaction error:', error);
-        transactionList.innerHTML =
-            '<p>Unable to load transaction history.</p>';
-        return;
-    }
-
-    if (!data || data.length === 0) {
+    if (transactions.length === 0) {
         transactionList.innerHTML =
             '<p class="empty-transaction">No transactions yet.</p>';
         return;
     }
 
-    transactionList.innerHTML = data.map(transaction => {
-        const isTopUp = transaction.transaction_type === 'top_up_manual';
+    transactionList.innerHTML = transactions.map(transaction => {
+        const isTopUp =
+            transaction.transaction_type === 'top_up_manual';
 
-        const title = isTopUp
-            ? 'Coin Top Up'
-            : 'Posting Fee';
-
+        const title = isTopUp ? 'Coin Top Up' : 'Posting Fee';
         const sign = isTopUp ? '+' : '-';
 
         const date = new Date(transaction.created_at)
@@ -116,14 +143,16 @@ async function loadTransactions() {
                 <div class="transaction-info">
                     <h3>${title}</h3>
                     <p>${escapeHTML(transaction.description || '')}</p>
-                    <small>${date}</small>
+                    <small>${escapeHTML(date)}</small>
                 </div>
 
                 <div class="transaction-amount">
                     <strong class="${isTopUp ? 'amount-in' : 'amount-out'}">
                         ${sign}${Number(transaction.amount).toLocaleString('id-ID')}
                     </strong>
-                    <small>Balance: ${Number(transaction.balance_after).toLocaleString('id-ID')}</small>
+                    <small>
+                        Balance: ${Number(transaction.balance_after).toLocaleString('id-ID')}
+                    </small>
                 </div>
             </article>
         `;
@@ -131,24 +160,41 @@ async function loadTransactions() {
 }
 
 // Logout
-document.getElementById('logout-button').addEventListener('click', async () => {
-    const button = document.getElementById('logout-button');
+if (logoutButton) {
+    logoutButton.addEventListener('click', async () => {
+        logoutButton.disabled = true;
 
-    button.disabled = true;
+        try {
+            const { error } = await authClient.signOut();
 
-    const { error } = await supabase.auth.signOut();
+            if (error) throw error;
 
-    if (error) {
-        alert('Unable to logout. Please try again.');
-        button.disabled = false;
-        return;
-    }
+            window.location.replace('login.html');
 
-    window.location.replace('login.html');
-});
+        } catch (error) {
+            console.error('Logout error:', error);
+            alert('Unable to logout. Please try again.');
+            logoutButton.disabled = false;
+        }
+    });
+}
 
 // Initialize profile page
-if (await checkUser()) {
-    await loadProfile();
-    await loadTransactions();
+async function initializeProfile() {
+    try {
+        if (!(await checkUser())) return;
+
+        await loadProfile();
+        await loadTransactions();
+
+    } catch (error) {
+        console.error('Profile initialization error:', error);
+
+        profileName.textContent = 'Unable to load profile';
+
+        transactionList.innerHTML =
+            '<p>Unable to load transaction history.</p>';
+    }
 }
+
+initializeProfile();

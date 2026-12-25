@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mentee Details | TemuTutor</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="tutor-detail-page">
+
+    <nav class="navbar">
+        <a href="home.html" class="brand">TemuTutor</a>
+
+        <div class="nav-menu">
+            <a href="home.html">Home</a>
+            <a href="find-tutor.html">Find Tutor</a>
+            <a href="find-mentee.html" class="active">Find Mentee</a>
+            <a href="profile.html">Profile</a>
+
+            <button id="logout-button" class="logout-button">
+                Logout
+            </button>
+        </div>
+    </nav>
+
+    <main class="tutor-detail-container">
+
+        <a href="find-mentee.html" class="back-link">
+            ← Back to Find Mentee
+        </a>
+
+        <p id="detail-message" class="detail-message">
+            Loading mentee details...
+        </p>
+
+        <div id="mentee-detail-content" style="display: none;">
+
+            <!-- STUDENT PROFILE -->
+            <section class="detail-profile-card">
+
+                <div class="detail-profile-avatar" id="mentee-avatar">
+                    <span id="mentee-initial">S</span>
+                </div>
+
+                <div class="detail-profile-info">
+                    <h1 id="mentee-name">Student Name</h1>
+                    <p id="mentee-username">@username</p>
+                    <p id="mentee-email"></p>
+                </div>
+
+            </section>
+
+            <!-- BIO -->
+            <section class="detail-section">
+                <h2>About the Student</h2>
+                <p id="mentee-bio">No bio added yet.</p>
+            </section>
+
+            <!-- POST DETAILS -->
+            <section class="detail-section">
+
+                <div class="detail-title-row">
+                    <div>
+                        <span id="mentee-audience" class="tutor-subject">
+                            Target Audience
+                        </span>
+
+                        <h2 id="mentee-title">Mentee Post Title</h2>
+                    </div>
+
+                    <span
+                        id="mentee-availability"
+                        class="tutor-availability available"
+                    >
+                        Available
+                    </span>
+                </div>
+
+                <h3>Description</h3>
+                <p id="mentee-description"></p>
+
+                <h3>Learning Information</h3>
+
+                <div class="detail-information-grid">
+
+                    <div class="detail-information-item">
+                        <span>Budget per Session</span>
+                        <strong id="mentee-budget">-</strong>
+                    </div>
+
+                    <div class="detail-information-item">
+                        <span>Required Sessions</span>
+                        <strong id="mentee-sessions">-</strong>
+                    </div>
+
+                    <div class="detail-information-item">
+                        <span>Meeting Mode</span>
+                        <strong id="mentee-meeting">-</strong>
+                    </div>
+
+                    <div class="detail-information-item">
+                        <span>Preferred Schedule</span>
+                        <strong id="mentee-schedule">-</strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- OWNER MANAGEMENT -->
+            <section
+                id="manage-post-section"
+                class="manage-post-section"
+                style="display: none;"
+            >
+
+                <h2>Manage My Post</h2>
+
+                <p class="manage-post-description">
+                    Update your learning request availability,
+                    required sessions, and preferred schedule.
+                </p>
+
+                <div class="manage-availability-box">
+                    <div>
+                        <strong>Availability Status</strong>
+
+                        <p id="manage-availability-text">
+                            Current status: Available
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="toggle-availability-button"
+                        class="availability-toggle-button"
+                    >
+                        Set as Not Available
+                    </button>
+                </div>
+
+                <form id="edit-mentee-post-form">
+
+                    <div class="form-group">
+                        <label for="edit-sessions">
+                            Required Sessions
+                        </label>
+
+                        <input
+                            type="number"
+                            id="edit-sessions"
+                            min="1"
+                            step="1"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-schedule">
+                            Preferred Schedule
+                        </label>
+
+                        <textarea
+                            id="edit-schedule"
+                            rows="3"
+                            maxlength="500"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <p id="manage-post-message" class="form-message"></p>
+
+                    <button
+                        type="submit"
+                        id="save-mentee-changes-button"
+                        class="primary-button"
+                    >
+                        Save Changes
+                    </button>
+
+                </form>
+
+            </section>
+
+            <!-- ACTION -->
+            <section class="detail-action-section">
+
+                <p id="detail-owner-message"></p>
+
+                <button
+                    type="button"
+                    id="chat-student-button"
+                    class="chat-tutor-button"
+                    disabled
+                >
+                    <span>✉</span> Chat Student
+                </button>
+
+                <p class="chat-coming-soon">
+                    Chat feature is coming soon.
+                </p>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <footer class="home-footer">
+        <p>© 2026 TemuTutor. Learn Together, Grow Together.</p>
+    </footer>
+
+    <script type="module" src="js/mentee-detail.js"></script>
+
+</body>
+</html>

@@ -1,18 +1,73 @@
+import { authClient } from './neon-auth.js';
 
 // =====================================
-// TEMUTUTOR - GUEST HOME PAGE
+// TEMUTUTOR - HOME PAGE
 // =====================================
 
-// Display guest welcome message
 const welcomeText = document.getElementById('welcome-user');
-
-if (welcomeText) {
-    welcomeText.textContent = 'Guest';
-}
-
-// Hide logout button because guest is not logged in
 const logoutButton = document.getElementById('logout-button');
 
-if (logoutButton) {
-    logoutButton.style.display = 'none';
+async function loadHomePage() {
+    try {
+        const { data, error } = await authClient.getSession();
+
+        if (error) throw error;
+
+        const user = data?.user;
+
+        if (!user) {
+            if (welcomeText) {
+                welcomeText.textContent = 'Guest';
+            }
+
+            if (logoutButton) {
+                logoutButton.style.display = 'none';
+            }
+
+            return;
+        }
+
+        // Ambil nama pengguna dari Better Auth
+        const fullName =
+            user.name ||
+            user.email ||
+            'User';
+
+        if (welcomeText) {
+            welcomeText.textContent = fullName;
+        }
+
+        if (logoutButton) {
+            logoutButton.style.display = 'inline-block';
+
+            logoutButton.addEventListener('click', async () => {
+                logoutButton.disabled = true;
+
+                try {
+                    const { error } = await authClient.signOut();
+
+                    if (error) throw error;
+
+                    window.location.href = 'login.html';
+                } catch (error) {
+                    console.error('Logout error:', error);
+                    alert('Unable to logout. Please try again.');
+                    logoutButton.disabled = false;
+                }
+            });
+        }
+
+    } catch (error) {
+        console.error('Home authentication error:', error);
+
+        if (welcomeText) {
+            welcomeText.textContent = 'Guest';
+        }
+
+        if (logoutButton) {
+            logoutButton.style.display = 'none';
+        }
+    }
 }
+
+loadHomePage();

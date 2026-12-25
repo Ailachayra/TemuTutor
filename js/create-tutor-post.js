@@ -1,25 +1,42 @@
-
-import { supabase } from './supabase.js';
+import { authClient } from './neon-auth.js';
 
 const form = document.getElementById('tutor-post-form');
 const message = document.getElementById('post-message');
 const publishButton = document.getElementById('publish-button');
 const logoutButton = document.getElementById('logout-button');
-// Target Audience elements
+
 const targetAudience = document.getElementById('target-audience');
 const specificAudienceFields = document.getElementById('specific-audience-fields');
 const targetUniversity = document.getElementById('target-university');
 const targetDepartment = document.getElementById('target-department');
 
 let currentUser = null;
-// Handle Target Audience selection
+
+// Show message
+function showMessage(text, type) {
+    message.textContent = text;
+    message.className = `form-message ${type}`;
+}
+
+// Get authentication token
+async function getToken() {
+    const { data, error } = await authClient.token();
+
+    if (error) throw error;
+
+    if (!data?.token) {
+        throw new Error('Authentication token not found. Please log in again.');
+    }
+
+    return data.token;
+}
+
+// Handle target audience selection
 targetAudience.addEventListener('change', () => {
     const isSpecific = targetAudience.value === 'specific';
 
     specificAudienceFields.style.display = isSpecific ? 'block' : 'none';
-
     targetUniversity.required = isSpecific;
-    targetDepartment.required = false;
 
     if (!isSpecific) {
         targetUniversity.value = '';
@@ -29,32 +46,15 @@ targetAudience.addEventListener('change', () => {
 
 // Check login status
 async function checkUser() {
-    const { data, error } = await supabase.auth.getUser();
+    const { data, error } = await authClient.getSession();
 
-    if (error || !data.user) {
+    if (error || !data?.user) {
         window.location.replace('login.html');
         return false;
     }
 
     currentUser = data.user;
     return true;
-}
-
-// Escape HTML
-function escapeHTML(value) {
-    return String(value ?? '').replace(/[&<>"']/g, character => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#039;'
-    })[character]);
-}
-
-// Show message
-function showMessage(text, type) {
-    message.textContent = text;
-    message.className = `form-message ${type}`;
 }
 
 // Publish tutor post
@@ -72,18 +72,14 @@ form.addEventListener('submit', async (event) => {
     const quota = Number(document.getElementById('quota').value);
     const meetingMode = document.getElementById('meeting-mode').value;
     const schedule = document.getElementById('schedule').value.trim();
+
     const audience = targetAudience.value;
     const university = targetUniversity.value.trim();
     const department = targetDepartment.value.trim();
 
     // Validate required fields
-    if (
-        !title ||
-        !description ||
-        !meetingMode ||
-        !schedule
-    ) {
-        showMessage('Please complete all fields.', 'error');
+    if (!title || !description || !meetingMode || !schedule || !audience) {
+        showMessage('Please complete all required fields.', 'error');
         return;
     }
 
@@ -96,10 +92,8 @@ form.addEventListener('submit', async (event) => {
         showMessage('Quota must be at least 1 student.', 'error');
         return;
     }
-    if (
-        audience === 'specific' &&
-        !university
-    ) {
+
+    if (audience === 'specific' && !university) {
         showMessage('Please enter the target university.', 'error');
         return;
     }
@@ -109,37 +103,34 @@ form.addEventListener('submit', async (event) => {
     showMessage('', '');
 
     try {
-        const { data, error } = await supabase.rpc(
-            'create_tutor_post',
+        const token = await getToken();
+
+        const response = await fetch(
+            '/api/tutor-posts',
             {
-                p_title: title,
-                p_description: description,
-                p_price: price,
-                p_meeting_mode: meetingMode,
-                p_quota: quota,
-                p_schedule: schedule,
-                p_target_audience: audience,
-                p_target_university: university || null,
-                p_target_department: department || null
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    title,
+                    description,
+                    price,
+                    meetingMode,
+                    quota,
+                    schedule,
+                    targetAudience: audience,
+                    targetUniversity: university || null,
+                    targetDepartment: department || null
+                })
             }
         );
 
-        if (error) {
-            console.error('Publish error:', error);
+        const result = await response.json();
 
-            const errorMessage = error.message.toLowerCase();
-
-            if (errorMessage.includes('insufficient')) {
-                throw new Error(
-                    'Insufficient coin balance. Please top up your coins first.'
-                );
-            }
-
-            throw new Error(error.message);
-        }
-
-        if (!data) {
-            throw new Error('Post was not created. Please try again.');
+        if (!response.ok) {
+            throw new Error(result.error || 'Unable to publish tutor post.');
         }
 
         showMessage(
@@ -154,6 +145,8 @@ form.addEventListener('submit', async (event) => {
         }, 1500);
 
     } catch (error) {
+        console.error('Publish tutor post error:', error);
+
         showMessage(error.message, 'error');
 
         publishButton.disabled = false;
@@ -162,19 +155,26 @@ form.addEventListener('submit', async (event) => {
 });
 
 // Logout
-logoutButton.addEventListener('click', async () => {
-    logoutButton.disabled = true;
+if (logoutButton) {
+    logoutButton.addEventListener('click', async () => {
+        logoutButton.disabled = true;
 
-    const { error } = await supabase.auth.signOut();
+        try {
+            const { error } = await authClient.signOut();
 
-    if (error) {
-        alert('Unable to logout. Please try again.');
-        logoutButton.disabled = false;
-        return;
-    }
+            if (error) throw error;
 
-    window.location.replace('login.html');
-});
+            window.location.replace('login.html');
+
+        } catch (error) {
+            console.error('Logout error:', error);
+            alert('Unable to logout. Please try again.');
+            logoutButton.disabled = false;
+        }
+    });
+}
 
 // Initialize page
-await checkUser();
+if (await checkUser()) {
+    console.log('Tutor post form is ready.');
+}

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -17,10 +18,10 @@
             TemuTutor
         </a>
 
-        <h1>Check Your Email!</h1>
+        <h1>Verify Your Email!</h1>
 
         <p class="subtitle">
-            We've sent a confirmation link to:
+            We've sent a verification code to:
         </p>
 
         <p id="email-display"
@@ -37,14 +38,27 @@
         ">
 
             <p>
-                Please open your email and click the
-                confirmation link to activate your account.
+                Please check your inbox and enter
+                the verification code below.
             </p>
 
-            <p>
-                After confirming, return to this page
-                and check your verification status.
-            </p>
+            <input
+                type="text"
+                id="otp-code"
+                placeholder="Enter verification code"
+                maxlength="6"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                style="
+                    width:100%;
+                    padding:12px;
+                    margin-top:12px;
+                    text-align:center;
+                    font-size:22px;
+                    letter-spacing:6px;
+                    box-sizing:border-box;
+                "
+            >
 
         </div>
 
@@ -56,10 +70,10 @@
 
         <button
             type="button"
-            id="check-button"
+            id="verify-button"
             class="primary-button">
 
-            I've Confirmed My Email
+            Verify Account
 
         </button>
 
@@ -69,12 +83,12 @@
             class="primary-button"
             style="margin-top:12px; background:#6b7b91;">
 
-            Resend Confirmation Email
+            Resend Code
 
         </button>
 
         <p class="auth-footer">
-            Already confirmed?
+            Already verified?
             Return to <a href="login.html">Login</a>
         </p>
 
