@@ -1,6 +1,6 @@
 
 import express from 'express';
-import { pool } from '../db.js';
+import { getPool } from '../db.js';
 import { requireAuth } from '../middleware/auth.js';
 
 const router = express.Router();
@@ -13,7 +13,7 @@ const POSTING_FEE = 2000;
 
 router.get('/', requireAuth, async (req, res) => {
     try {
-        const result = await pool.query(
+        const result = await getPool().query(
             `SELECT
                 t.id,
                 t.user_id,
@@ -42,7 +42,7 @@ router.get('/', requireAuth, async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Get tutor posts error:', error);
+        console.error('Get tutor posts error:', error.code || error.name);
 
         return res.status(500).json({
             error: 'Unable to retrieve tutor posts.'
@@ -124,7 +124,7 @@ router.post('/', requireAuth, async (req, res) => {
         });
     }
 
-    const client = await pool.connect();
+    const client = await getPool().connect();
 
     try {
         await client.query('BEGIN');
@@ -243,7 +243,7 @@ router.post('/', requireAuth, async (req, res) => {
     } catch (error) {
         await client.query('ROLLBACK');
 
-        console.error('Create tutor post error:', error);
+        console.error('Create tutor post error:', error.code || error.name);
 
         return res.status(500).json({
             error: 'Unable to publish tutor post.'
@@ -257,7 +257,7 @@ router.post('/', requireAuth, async (req, res) => {
 // Get tutor detail by ID
 router.get('/:id', requireAuth, async (req, res) => {
     try {
-        const result = await pool.query(
+        const result = await getPool().query(
             `SELECT
                 t.*,
                 p.full_name AS tutor_name,
@@ -281,7 +281,7 @@ router.get('/:id', requireAuth, async (req, res) => {
         return res.json({ tutor: result.rows[0] });
 
     } catch (error) {
-        console.error('Get tutor detail error:', error);
+        console.error('Get tutor detail error:', error.code || error.name);
 
         return res.status(500).json({
             error: 'Unable to retrieve tutor details.'
@@ -331,7 +331,7 @@ router.patch('/:id', requireAuth, async (req, res) => {
             });
         }
 
-        const result = await pool.query(
+        const result = await getPool().query(
             `UPDATE tutor_posts AS t
              SET
                 quota = COALESCE($1::integer, t.quota),
@@ -367,7 +367,7 @@ router.patch('/:id', requireAuth, async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Update tutor post error:', error);
+        console.error('Update tutor post error:', error.code || error.name);
 
         return res.status(500).json({
             error: 'Unable to update tutor post.'

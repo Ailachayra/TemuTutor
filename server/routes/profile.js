@@ -1,5 +1,5 @@
 import express from 'express';
-import { pool } from '../db.js';
+import { getPool } from '../db.js';
 import { requireAuth } from '../middleware/auth.js';
 
 const router = express.Router();
@@ -10,7 +10,7 @@ router.get('/me', requireAuth, async (req, res) => {
         const authUserId = req.user.id;
 
         // Check existing profile
-        let result = await pool.query(
+        let result = await getPool().query(
             `SELECT id, full_name, username, avatar_url, bio, coin_balance
              FROM profiles
              WHERE auth_user_id = $1`,
@@ -26,7 +26,7 @@ router.get('/me', requireAuth, async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Get profile error:', error);
+        console.error('Get profile error:', error.code || error.name);
 
         return res.status(500).json({
             error: 'Unable to retrieve profile.'
@@ -61,7 +61,7 @@ router.post('/me', requireAuth, async (req, res) => {
             ? `${baseUsername}_${authUserId.slice(0, 8)}`
             : `user_${authUserId.slice(0, 8)}`;
 
-        const result = await pool.query(
+        const result = await getPool().query(
             `INSERT INTO profiles (
                 id,
                 auth_user_id,
@@ -92,7 +92,7 @@ router.post('/me', requireAuth, async (req, res) => {
         }
 
         // Profile may have been created by another request.
-        const existing = await pool.query(
+        const existing = await getPool().query(
             `SELECT id, full_name, username, avatar_url, bio, coin_balance
              FROM profiles
              WHERE auth_user_id = $1`,
@@ -102,7 +102,7 @@ router.post('/me', requireAuth, async (req, res) => {
         return res.json({ profile: existing.rows[0] });
 
     } catch (error) {
-        console.error('Create profile error:', error);
+        console.error('Create profile error:', error.code || error.name);
 
         return res.status(500).json({
             error: 'Unable to create profile.'
@@ -114,7 +114,7 @@ router.post('/me', requireAuth, async (req, res) => {
 router.get('/transactions', requireAuth, async (req, res) => {
     try {
         // Find TemuTutor profile using Better Auth ID
-        const profileResult = await pool.query(
+        const profileResult = await getPool().query(
             `SELECT id
              FROM profiles
              WHERE auth_user_id = $1`,
@@ -130,7 +130,7 @@ router.get('/transactions', requireAuth, async (req, res) => {
         const profileId = profileResult.rows[0].id;
 
         // Get latest 20 transactions
-        const result = await pool.query(
+        const result = await getPool().query(
             `SELECT
                 amount,
                 transaction_type,
@@ -149,7 +149,7 @@ router.get('/transactions', requireAuth, async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Transaction history error:', error);
+        console.error('Transaction history error:', error.code || error.name);
 
         return res.status(500).json({
             error: 'Unable to retrieve transaction history.'

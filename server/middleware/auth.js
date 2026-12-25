@@ -1,14 +1,18 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 
-const jwksUrl = process.env.NEON_AUTH_JWKS_URL;
-const authBaseUrl = process.env.NEON_AUTH_BASE_URL;
+let verifier;
 
-if (!jwksUrl || !authBaseUrl) {
-    throw new Error('Neon Auth URL configuration is missing.');
+function getVerifier() {
+    if (verifier) return verifier;
+    const base = new URL(process.env.NEON_AUTH_BASE_URL?.trim() || process.env.VITE_NEON_AUTH_URL?.trim());
+    const jwks = new URL(process.env.NEON_AUTH_JWKS_URL?.trim() ||
+        base.href.replace(/\/+$/, '') + '/.well-known/jwks.json');
+    if (base.protocol !== 'https:' || jwks.protocol !== 'https:') {
+        throw new Error('HTTPS required for Neon Auth');
+    }
+    verifier = { JWKS: createRemoteJWKSet(jwks), authOrigin: base.origin };
+    return verifier;
 }
-
-const JWKS = createRemoteJWKSet(new URL(jwksUrl));
-const authOrigin = new URL(authBaseUrl).origin;
 
 export async function requireAuth(req, res, next) {
     try {
@@ -22,6 +26,13 @@ export async function requireAuth(req, res, next) {
 
         const token = authorization.slice(7);
 
+        let config;
+        try {
+            config = getVerifier();
+        } catch {
+            return res.status(503).json({ error: 'Authentication configuration unavailable.' });
+        }
+        const { JWKS, authOrigin } = config;
         const { payload } = await jwtVerify(token, JWKS, {
             issuer: authOrigin,
             audience: authOrigin
@@ -42,7 +53,7 @@ export async function requireAuth(req, res, next) {
         next();
 
     } catch (error) {
-        console.error('Authentication error:', error.message);
+        console.error('Authentication error:', error.code || error.name);
 
         return res.status(401).json({
             error: 'Invalid or expired authentication token.'

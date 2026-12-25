@@ -1,6 +1,6 @@
 
 import express from 'express';
-import { pool } from '../db.js';
+import { getPool } from '../db.js';
 import { requireAuth } from '../middleware/auth.js';
 
 const router = express.Router();
@@ -10,7 +10,7 @@ const POSTING_FEE = 2000;
 // GET: Retrieve all published mentee posts
 router.get('/', requireAuth, async (req, res) => {
     try {
-        const result = await pool.query(
+        const result = await getPool().query(
             `SELECT
                 m.id,
                 m.user_id,
@@ -36,7 +36,7 @@ router.get('/', requireAuth, async (req, res) => {
 
         return res.json({ mentees: result.rows });
     } catch (error) {
-        console.error('Get mentee posts error:', error);
+        console.error('Get mentee posts error:', error.code || error.name);
         return res.status(500).json({
             error: 'Unable to retrieve mentee posts.'
         });
@@ -46,7 +46,7 @@ router.get('/', requireAuth, async (req, res) => {
 // GET: Retrieve one mentee post detail
 router.get('/:id', requireAuth, async (req, res) => {
     try {
-        const result = await pool.query(
+        const result = await getPool().query(
             `SELECT
                 m.id,
                 m.user_id,
@@ -81,7 +81,7 @@ router.get('/:id', requireAuth, async (req, res) => {
 
         return res.json({ mentee: result.rows[0] });
     } catch (error) {
-        console.error('Get mentee detail error:', error);
+        console.error('Get mentee detail error:', error.code || error.name);
         return res.status(500).json({
             error: 'Unable to retrieve mentee details.'
         });
@@ -144,7 +144,7 @@ router.post('/', requireAuth, async (req, res) => {
         });
     }
 
-    const client = await pool.connect();
+    const client = await getPool().connect();
 
     try {
         await client.query('BEGIN');
@@ -235,7 +235,7 @@ router.post('/', requireAuth, async (req, res) => {
         });
     } catch (error) {
         await client.query('ROLLBACK');
-        console.error('Create mentee post error:', error);
+        console.error('Create mentee post error:', error.code || error.name);
         return res.status(500).json({
             error: 'Unable to publish mentee post.'
         });
@@ -297,7 +297,7 @@ router.patch('/:id', requireAuth, async (req, res) => {
     values.push(req.user.id);
 
     try {
-        const result = await pool.query(
+        const result = await getPool().query(
             `UPDATE mentee_posts AS m
              SET ${updates.join(', ')}
              FROM profiles AS p
@@ -320,7 +320,7 @@ router.patch('/:id', requireAuth, async (req, res) => {
             mentee: result.rows[0]
         });
     } catch (error) {
-        console.error('Update mentee post error:', error);
+        console.error('Update mentee post error:', error.code || error.name);
         return res.status(500).json({
             error: 'Unable to update mentee post.'
         });

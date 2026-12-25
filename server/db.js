@@ -1,24 +1,24 @@
 import pg from 'pg';
 
-const { Pool } = pg;
+let pool;
 
-if (!process.env.DATABASE_URL) {
-  throw new Error('DATABASE_URL is missing. Copy .env.example to .env and configure Neon.');
+export function getPool() {
+  if (pool) return pool;
+  const connectionString = process.env.DATABASE_URL?.trim();
+  if (!connectionString) throw new Error('DATABASE_URL is missing');
+
+  pool = new pg.Pool({
+    connectionString,
+    max: 5,
+    idleTimeoutMillis: 30_000,
+    connectionTimeoutMillis: 10_000,
+    allowExitOnIdle: true,
+  });
+  pool.on('error', error => console.error('PostgreSQL pool error:', error.code));
+  return pool;
 }
 
-export const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  // Neon connection strings require TLS. The connection string should retain
-  // sslmode=require (and channel_binding=require when provided by Neon).
-  max: 5,
-  idleTimeoutMillis: 30_000,
-  connectionTimeoutMillis: 10_000,
-});
-
-pool.on('error', (error) => {
-  console.error('Unexpected idle PostgreSQL client error:', error.message);
-});
-
-export async function query(text, params = []) {
-  return pool.query(text, params);
+export async function closePool() {
+  await pool?.end();
+  pool = undefined;
 }
