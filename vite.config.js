@@ -2,6 +2,8 @@
 import { resolve } from 'node:path';
 
 export default defineConfig({
+  base: '/TemuTutor/',
+
   server: {
     host: 'localhost',
     port: 5174,
