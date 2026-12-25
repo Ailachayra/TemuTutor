@@ -32,6 +32,8 @@ jobs:
 
       - name: Build website
         run: npm run build
+        env:
+          VITE_NEON_AUTH_URL: ${{ vars.VITE_NEON_AUTH_URL }}
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
